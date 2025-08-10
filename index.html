@@ -1,0 +1,301 @@
+`<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Matriks Sederhana</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .matrix-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .matrix-input {
+            display: inline-block;
+            margin: 5px;
+            width: 50px;
+            height: 30px;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+        
+        .controls {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        button {
+            margin: 5px;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background-color: #0056b3;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .matrix-display {
+            display: inline-block;
+            margin: 10px;
+            padding: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+        }
+        
+        .size-selector {
+            margin: 10px 0;
+        }
+        
+        select, input[type="number"] {
+            padding: 5px;
+            margin: 0 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Kalkulator Matriks Sederhana</h1>
+        
+        <div class="matrix-section">
+            <h3>Pilih Ukuran Matriks:</h3>
+            <div class="size-selector">
+                <label>Baris: <input type="number" id="rows" value="2" min="1" max="5"></label>
+                <label>Kolom: <input type="number" id="cols" value="2" min="1" max="5"></label>
+                <button onclick="createMatrices()">Buat Matriks</button>
+            </div>
+        </div>
+
+        <div class="matrix-section">
+            <h3>Matriks A:</h3>
+            <div id="matrixA"></div>
+        </div>
+
+        <div class="matrix-section">
+            <h3>Matriks B:</h3>
+            <div id="matrixB"></div>
+        </div>
+
+        <div class="controls">
+            <button onclick="addMatrices()">A + B</button>
+            <button onclick="subtractMatrices()">A - B</button>
+            <button onclick="multiplyMatrices()">A × B</button>
+            <button onclick="determinantA()">Det(A)</button>
+            <button onclick="determinantB()">Det(B)</button>
+            <button onclick="transposeA()">Transpose A</button>
+            <button onclick="transposeB()">Transpose B</button>
+            <button onclick="clearAll()">Clear All</button>
+        </div>
+
+        <div class="result" id="result">
+            <h3>Hasil:</h3>
+            <div id="resultContent">Pilih operasi untuk melihat hasil</div>
+        </div>
+    </div>
+
+    <script>
+        let currentRows = 2;
+        let currentCols = 2;
+
+        function createMatrices() {
+            currentRows = parseInt(document.getElementById('rows').value);
+            currentCols = parseInt(document.getElementById('cols').value);
+            
+            createMatrixInput('matrixA', 'A');
+            createMatrixInput('matrixB', 'B');
+        }
+
+        function createMatrixInput(containerId, matrixName) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            for (let i = 0; i < currentRows; i++) {
+                for (let j = 0; j < currentCols; j++) {
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.className = 'matrix-input';
+                    input.id = `${matrixName}${i}${j}`;
+                    input.value = Math.floor(Math.random() * 10);
+                    container.appendChild(input);
+                }
+                container.appendChild(document.createElement('br'));
+            }
+        }
+
+        function getMatrix(matrixName) {
+            const matrix = [];
+            for (let i = 0; i < currentRows; i++) {
+                const row = [];
+                for (let j = 0; j < currentCols; j++) {
+                    const value = parseFloat(document.getElementById(`${matrixName}${i}${j}`).value) || 0;
+                    row.push(value);
+                }
+                matrix.push(row);
+            }
+            return matrix;
+        }
+
+        function displayMatrix(matrix, title = "Hasil") {
+            let html = `<h4>${title}:</h4><div class="matrix-display">`;
+            for (let i = 0; i < matrix.length; i++) {
+                for (let j = 0; j < matrix[i].length; j++) {
+                    html += `<span class="matrix-input">${matrix[i][j].toFixed(2)}</span>`;
+                }
+                html += '<br>';
+            }
+            html += '</div>';
+            return html;
+        }
+
+        function addMatrices() {
+            const A = getMatrix('A');
+            const B = getMatrix('B');
+            const result = [];
+
+            for (let i = 0; i < currentRows; i++) {
+                const row = [];
+                for (let j = 0; j < currentCols; j++) {
+                    row.push(A[i][j] + B[i][j]);
+                }
+                result.push(row);
+            }
+
+            document.getElementById('resultContent').innerHTML = displayMatrix(result, "A + B");
+        }
+
+        function subtractMatrices() {
+            const A = getMatrix('A');
+            const B = getMatrix('B');
+            const result = [];
+
+            for (let i = 0; i < currentRows; i++) {
+                const row = [];
+                for (let j = 0; j < currentCols; j++) {
+                    row.push(A[i][j] - B[i][j]);
+                }
+                result.push(row);
+            }
+
+            document.getElementById('resultContent').innerHTML = displayMatrix(result, "A - B");
+        }
+
+        function multiplyMatrices() {
+            if (currentCols !== currentRows) {
+                alert('Untuk perkalian matriks, kolom matriks A harus sama dengan baris matriks B');
+                return;
+            }
+
+            const A = getMatrix('A');
+            const B = getMatrix('B');
+            const result = [];
+
+            for (let i = 0; i < currentRows; i++) {
+                const row = [];
+                for (let j = 0; j < currentCols; j++) {
+                    let sum = 0;
+                    for (let k = 0; k < currentCols; k++) {
+                        sum += A[i][k] * B[k][j];
+                    }
+                    row.push(sum);
+                }
+                result.push(row);
+            }
+
+            document.getElementById('resultContent').innerHTML = displayMatrix(result, "A × B");
+        }
+
+        function determinant(matrix) {
+            if (matrix.length === 2 && matrix[0].length === 2) {
+                return matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0];
+            }
+            if (matrix.length === 3 && matrix[0].length === 3) {
+                return matrix[0][0] * (matrix[1][1] * matrix[2][2] - matrix[1][2] * matrix[2][1]) -
+                       matrix[0][1] * (matrix[1][0] * matrix[2][2] - matrix[1][2] * matrix[2][0]) +
+                       matrix[0][2] * (matrix[1][0] * matrix[2][1] - matrix[1][1] * matrix[2][0]);
+            }
+            return "Determinan hanya tersedia untuk matriks 2x2 dan 3x3";
+        }
+
+        function determinantA() {
+            const A = getMatrix('A');
+            const det = determinant(A);
+            document.getElementById('resultContent').innerHTML = `<h4>Determinan Matriks A:</h4><p>${det}</p>`;
+        }
+
+        function determinantB() {
+            const B = getMatrix('B');
+            const det = determinant(B);
+            document.getElementById('resultContent').innerHTML = `<h4>Determinan Matriks B:</h4><p>${det}</p>`;
+        }
+
+        function transpose(matrix) {
+            const result = [];
+            for (let i = 0; i < matrix[0].length; i++) {
+                const row = [];
+                for (let j = 0; j < matrix.length; j++) {
+                    row.push(matrix[j][i]);
+                }
+                result.push(row);
+            }
+            return result;
+        }
+
+        function transposeA() {
+            const A = getMatrix('A');
+            const result = transpose(A);
+            document.getElementById('resultContent').innerHTML = displayMatrix(result, "Transpose A");
+        }
+
+        function transposeB() {
+            const B = getMatrix('B');
+            const result = transpose(B);
+            document.getElementById('resultContent').innerHTML = displayMatrix(result, "Transpose B");
+        }
+
+        function clearAll() {
+            createMatrices();
+            document.getElementById('resultContent').innerHTML = 'Pilih operasi untuk melihat hasil';
+        }
+
+        // Initialize matrices on page load
+        window.onload = function() {
+            createMatrices();
+        };
+    </script>
+</body>
+</html>
